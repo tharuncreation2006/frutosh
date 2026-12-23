@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Phone, MapPin, Clock, X } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, X } from 'lucide-react';
 import { api, createWsUrl } from './services/api';
 import Navbar from './components/Navbar';
 import ProductModal from './components/ProductModal';
@@ -364,15 +364,19 @@ export default function App() {
             <h3 className="font-serif text-xl font-bold text-gold-light">Contact FRUTOSH CAFÉ</h3>
             <div className="space-y-3 text-sm text-zinc-300">
               <div className="flex items-center gap-3">
-                <Phone className="h-4 w-4 text-gold" />
-                <span>{settings?.contact_phone || '+91 98765 43210'}</span>
+                <Phone className="h-4 w-4 text-gold shrink-0" />
+                <span>{settings?.contact_phone || '+91 80567 41226'}</span>
               </div>
               <div className="flex items-center gap-3">
-                <MapPin className="h-4 w-4 text-gold" />
-                <span>{settings?.shop_address || 'FRUTOSH CAFÉ, Main Boulevard'}</span>
+                <Mail className="h-4 w-4 text-gold shrink-0" />
+                <span>{settings?.contact_email || 'Frutoshcafe@gmail.com'}</span>
+              </div>
+              <div className="flex items-start gap-3">
+                <MapPin className="h-4 w-4 text-gold shrink-0 mt-0.5" />
+                <span>{settings?.shop_address || '135, Lakshminagar Busstop Near, Mudichur, Chennai - 600048'}</span>
               </div>
               <div className="flex items-center gap-3">
-                <Clock className="h-4 w-4 text-gold" />
+                <Clock className="h-4 w-4 text-gold shrink-0" />
                 <span>{settings?.opening_hours || '10:00 AM - 11:00 PM'}</span>
               </div>
             </div>

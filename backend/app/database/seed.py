@@ -276,7 +276,16 @@ def seed_database(db: Session):
             ),
         ])
 
-    # 5. Seed Shop Settings
+    # 5. Seed / migrate Shop Settings
+    target_contact_defaults = {
+        "contact_phone": ("+91 98765 43210", "+91 80567 41226"),
+        "contact_email": ("hello@frutoshcafe.com", "Frutoshcafe@gmail.com"),
+        "shop_address": (
+            "FRUTOSH CAFÉ, Main Boulevard, Tamil Nadu",
+            "135, Lakshminagar Busstop Near, Mudichur, Chennai - 600048",
+        ),
+    }
+
     if db.query(ShopSetting).count() == 0:
         default_settings = {
             "shop_name": "FRUTOSH CAFÉ",
@@ -289,13 +298,20 @@ def seed_database(db: Session):
             "free_delivery_above": 300.0,
             "cod_enabled": True,
             "upi_id": "frutoshcafe@upi",
-            "contact_phone": "+91 98765 43210",
-            "contact_email": "hello@frutoshcafe.com",
-            "shop_address": "FRUTOSH CAFÉ, Main Boulevard, Tamil Nadu",
+            "contact_phone": "+91 80567 41226",
+            "contact_email": "Frutoshcafe@gmail.com",
+            "shop_address": "135, Lakshminagar Busstop Near, Mudichur, Chennai - 600048",
             "opening_hours": "10:00 AM - 11:00 PM",
             "cancellation_policy": "Orders can be cancelled before the kitchen accepts or starts preparing.",
         }
         for k, v in default_settings.items():
             db.add(ShopSetting(key=k, value={"val": v}))
+    else:
+        for key, (old_val, new_val) in target_contact_defaults.items():
+            row = db.query(ShopSetting).filter(ShopSetting.key == key).first()
+            if not row:
+                db.add(ShopSetting(key=key, value={"val": new_val}))
+            elif isinstance(row.value, dict) and row.value.get("val") == old_val:
+                row.value = {"val": new_val}
 
     db.commit()

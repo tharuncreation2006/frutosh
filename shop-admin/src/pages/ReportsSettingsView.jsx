@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download, FileSpreadsheet, FileText, Save } from 'lucide-react';
 import { adminApi, getAdminToken } from '../services/api';
 
 export default function ReportsSettingsView({ settings, onRefresh }) {
   const [form, setForm] = useState({ ...settings });
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setForm({ ...settings });
+  }, [settings]);
 
   async function downloadFile(type) {
     const res = await fetch(adminApi.downloadReportUrl(type), {
@@ -113,6 +117,23 @@ export default function ReportsSettingsView({ settings, onRefresh }) {
             <input
               value={form.contact_phone || ''}
               onChange={(e) => setForm({ ...form, contact_phone: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-zinc-700 bg-obsidian px-3 py-2 text-sm text-white"
+            />
+          </div>
+          <div>
+            <label className="text-xs text-zinc-400">Contact Email</label>
+            <input
+              type="email"
+              value={form.contact_email || ''}
+              onChange={(e) => setForm({ ...form, contact_email: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-zinc-700 bg-obsidian px-3 py-2 text-sm text-white"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="text-xs text-zinc-400">Shop Address</label>
+            <input
+              value={form.shop_address || ''}
+              onChange={(e) => setForm({ ...form, shop_address: e.target.value })}
               className="mt-1 w-full rounded-xl border border-zinc-700 bg-obsidian px-3 py-2 text-sm text-white"
             />
           </div>
