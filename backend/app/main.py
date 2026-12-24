@@ -10,6 +10,7 @@ from app.routes import (
     auth,
     cart,
     coupons,
+    inventory,
     menu,
     notifications,
     orders,
@@ -57,6 +58,7 @@ app.include_router(coupons.router)
 app.include_router(reviews.router)
 app.include_router(notifications.router)
 app.include_router(admin.router)
+app.include_router(inventory.router)
 app.include_router(settings_routes.router)
 app.include_router(ws.router)
 

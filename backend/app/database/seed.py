@@ -168,7 +168,53 @@ MENU_DATA = [
             ("Overloaded Saucy Fries", 130, True, "Signature fries drenched in triple-cheese & house sauces.", False, True, False, "https://images.unsplash.com/photo-1585109649139-366815a0d713?auto=format&fit=crop&w=600&q=80"),
         ],
     ),
+    (
+        "Dips",
+        "Creamy, tangy & savory café dips to pair with fries, momos & bites",
+        "",
+        [
+            ("Cheese", 0, True, "Rich, creamy melted cheese dip. Price to be set by shop admin.", False, False, False, ""),
+            ("Mayo", 0, True, "Smooth and creamy classic mayonnaise dip. Price to be set by shop admin.", False, False, False, ""),
+            ("Mint Mayo", 0, True, "Refreshing garden mint blended with creamy mayo. Price to be set by shop admin.", False, False, False, ""),
+            ("Tomato Ketchup", 0, True, "Classic tangy tomato ketchup dip. Price to be set by shop admin.", False, False, False, ""),
+        ],
+    ),
 ]
+
+
+def _insert_menu_entry(db: Session, order_idx: int, cat_name: str, cat_desc: str, cat_img: str, items: list):
+    cat_id = f"cat-{slugify(cat_name)}"
+    category = Category(
+        id=cat_id,
+        name=cat_name,
+        slug=slugify(cat_name),
+        description=cat_desc,
+        image_url=cat_img,
+        display_order=order_idx,
+        is_active=True,
+    )
+    db.add(category)
+    db.flush()
+
+    for item_name, price, is_veg, desc, is_pop, is_rec, is_best, img in items:
+        prod_id = f"prod-{slugify(item_name)}"
+        price_pending = price <= 0
+        product = Product(
+            id=prod_id,
+            category_id=cat_id,
+            name=item_name,
+            description=desc,
+            price=float(price),
+            image_url=img,
+            is_veg=is_veg,
+            is_active=True,
+            is_available=not price_pending,
+            is_popular=is_pop,
+            is_recommended=is_rec,
+            is_best_seller=is_best,
+            price_pending=price_pending,
+        )
+        db.add(product)
 
 
 def seed_database(db: Session):
@@ -213,38 +259,12 @@ def seed_database(db: Session):
     # 3. Seed Categories & Products
     if db.query(Category).count() == 0:
         for order_idx, (cat_name, cat_desc, cat_img, items) in enumerate(MENU_DATA, start=1):
-            cat_id = f"cat-{slugify(cat_name)}"
-            category = Category(
-                id=cat_id,
-                name=cat_name,
-                slug=slugify(cat_name),
-                description=cat_desc,
-                image_url=cat_img,
-                display_order=order_idx,
-                is_active=True,
-            )
-            db.add(category)
-            db.flush()
-
-            for item_name, price, is_veg, desc, is_pop, is_rec, is_best, img in items:
-                prod_id = f"prod-{slugify(item_name)}"
-                price_pending = price <= 0
-                product = Product(
-                    id=prod_id,
-                    category_id=cat_id,
-                    name=item_name,
-                    description=desc,
-                    price=float(price),
-                    image_url=img,
-                    is_veg=is_veg,
-                    is_active=True,
-                    is_available=not price_pending,
-                    is_popular=is_pop,
-                    is_recommended=is_rec,
-                    is_best_seller=is_best,
-                    price_pending=price_pending,
-                )
-                db.add(product)
+            _insert_menu_entry(db, order_idx, cat_name, cat_desc, cat_img, items)
+    elif not db.query(Category).filter(Category.id == "cat-dips").first():
+        for order_idx, (cat_name, cat_desc, cat_img, items) in enumerate(MENU_DATA, start=1):
+            if cat_name == "Dips":
+                _insert_menu_entry(db, order_idx, cat_name, cat_desc, cat_img, items)
+                break
 
     # 4. Seed Coupons
     if db.query(Coupon).count() == 0:

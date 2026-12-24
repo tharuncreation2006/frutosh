@@ -47,12 +47,12 @@ export default function PaymentsView({ payments, onRefresh }) {
         <p className="text-xs text-zinc-400">Verify manual UPI payments, record cash receipts, and track refunds</p>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {['all', 'pending', 'paid', 'refunded'].map((s) => (
           <button
             key={s}
             onClick={() => setFilter(s)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
+            className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
               filter === s
                 ? 'bg-gold text-black'
                 : 'border border-gold/25 bg-charcoal text-zinc-300 hover:border-gold'
@@ -63,7 +63,64 @@ export default function PaymentsView({ payments, onRefresh }) {
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-gold/20 bg-charcoal">
+      {/* Mobile Cards View */}
+      <div className="space-y-3 md:hidden">
+        {visible.map((p) => (
+          <div key={p.id} className="rounded-2xl border border-gold/20 bg-charcoal p-4 space-y-2.5 text-xs">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="font-mono font-bold text-gold-light">{p.order_id}</div>
+                <div className="font-mono text-[11px] text-zinc-400">{p.id}</div>
+              </div>
+              <div className="text-right">
+                <div className="text-base font-extrabold text-gold-warm">₹{p.amount}</div>
+                <span
+                  className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
+                    p.status === 'paid'
+                      ? 'bg-emerald-950 text-emerald-300'
+                      : p.status === 'refunded'
+                      ? 'bg-red-950 text-red-300'
+                      : 'bg-amber-950 text-amber-300'
+                  }`}
+                >
+                  {p.status}
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-2 text-[11px] text-zinc-300">
+              <span>
+                {p.method} · {p.transaction_ref || 'No Ref'}
+              </span>
+              <div className="flex gap-2">
+                {p.status === 'pending' && (
+                  <button
+                    onClick={() => {
+                      setManualModal(p);
+                      setMethod(p.method || 'UPI');
+                    }}
+                    className="gold-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px]"
+                  >
+                    <CheckCircle2 className="h-3 w-3" />
+                    Verify / Record
+                  </button>
+                )}
+                {p.status === 'paid' && (
+                  <button
+                    onClick={() => handleRefund(p)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-red-500/40 px-2.5 py-1 text-[11px] text-red-400 hover:bg-red-500/20"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    Refund
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Table View */}
+      <div className="hidden md:block overflow-x-auto rounded-2xl border border-gold/20 bg-charcoal">
         <table className="w-full text-left text-xs">
           <thead className="border-b border-white/10 bg-black/40 text-gold-light uppercase">
             <tr>

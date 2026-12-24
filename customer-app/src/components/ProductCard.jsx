@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Heart, Minus, Plus, Sparkles } from 'lucide-react';
 
 export default function ProductCard({
@@ -12,6 +12,10 @@ export default function ProductCard({
   onToggleFav,
 }) {
   const [imgErr, setImgErr] = useState(false);
+
+  useEffect(() => {
+    setImgErr(false);
+  }, [product.image_url]);
   const available = product.is_available && product.price > 0;
 
   return (

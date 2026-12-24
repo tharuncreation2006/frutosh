@@ -28,18 +28,18 @@ export default function Navbar({
         {/* Brand */}
         <button
           onClick={() => setView('home')}
-          className="flex items-center gap-3 text-left group"
+          className="flex items-center gap-2.5 sm:gap-3 text-left group min-w-0"
         >
           <img
             src="/frutosh-logo.png"
             alt="FRUTOSH CAFÉ"
-            className="h-12 w-12 rounded-full object-cover ring-1 ring-gold/60 shadow-lg shadow-gold/15 group-hover:scale-105 transition"
+            className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-full object-cover ring-1 ring-gold/60 shadow-lg shadow-gold/15 group-hover:scale-105 transition"
           />
-          <div>
-            <h1 className="font-serif text-xl sm:text-2xl font-bold tracking-[0.18em] gold-gradient-text">
+          <div className="min-w-0">
+            <h1 className="font-serif text-lg sm:text-2xl font-bold tracking-[0.12em] sm:tracking-[0.18em] gold-gradient-text truncate">
               FRUTOSH CAFÉ
             </h1>
-            <p className="text-[11px] italic tracking-wider text-zinc-400">
+            <p className="text-[10px] sm:text-[11px] italic tracking-wider text-zinc-400 truncate">
               Freshness with Personal Touch
             </p>
           </div>

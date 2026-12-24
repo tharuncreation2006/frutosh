@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Package,
   Tag,
   Users,
   UtensilsCrossed,
@@ -17,12 +18,14 @@ import MenuManagementView from './products/MenuManagementView';
 import PaymentsView from './pages/PaymentsView';
 import CustomersView from './pages/CustomersView';
 import CouponsView from './pages/CouponsView';
+import InventoryView from './pages/InventoryView';
 import ReportsSettingsView from './pages/ReportsSettingsView';
 
 const NAV_ITEMS = [
   ['dashboard', 'Dashboard', LayoutDashboard],
   ['orders', 'Live Orders', ClipboardList],
   ['menu', 'Menu Items', UtensilsCrossed],
+  ['inventory', 'Inventory', Package],
   ['payments', 'Payments', CreditCard],
   ['customers', 'Customers', Users],
   ['coupons', 'Offers & Coupons', Tag],
@@ -43,6 +46,7 @@ export default function App() {
   const [payments, setPayments] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [coupons, setCoupons] = useState([]);
+  const [inventory, setInventory] = useState([]);
   const [settings, setSettings] = useState({});
   const [toast, setToast] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -54,13 +58,14 @@ export default function App() {
 
   async function loadAllData() {
     try {
-      const [ana, ords, menuAll, pays, custs, cpns, stgs] = await Promise.all([
+      const [ana, ords, menuAll, pays, custs, cpns, inv, stgs] = await Promise.all([
         adminApi.getAnalytics(),
         adminApi.getOrders(),
         adminApi.getMenuAll(),
         adminApi.getPayments(),
         adminApi.getCustomers(),
         adminApi.getCoupons(),
+        adminApi.getInventory(),
         adminApi.getSettings(),
       ]);
       setAnalytics(ana);
@@ -70,6 +75,7 @@ export default function App() {
       setPayments(pays);
       setCustomers(custs);
       setCoupons(cpns);
+      setInventory(inv);
       setSettings(stgs);
     } catch (e) {
       console.error(e);
@@ -183,11 +189,11 @@ export default function App() {
   const pendingCount = orders.filter((o) => o.order_status === 'placed').length;
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
+    <div className="min-h-screen flex flex-col md:flex-row overflow-x-clip">
       {/* Sidebar */}
       <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-gold/20 bg-charcoal/90 p-4 flex flex-col justify-between no-print">
         <div>
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between md:mb-6">
             <div className="flex items-center gap-2.5">
               <img
                 src="/frutosh-logo.png"
@@ -209,7 +215,7 @@ export default function App() {
             </button>
           </div>
 
-          <nav className={`space-y-1.5 ${mobileMenu ? 'block' : 'hidden md:block'}`}>
+          <nav className={`space-y-1.5 mt-4 md:mt-0 ${mobileMenu ? 'block' : 'hidden md:block'}`}>
             {NAV_ITEMS.map(([key, label, Icon]) => (
               <button
                 key={key}
@@ -238,6 +244,13 @@ export default function App() {
                 )}
               </button>
             ))}
+            <button
+              onClick={handleLogout}
+              className="flex md:hidden w-full items-center gap-2.5 rounded-xl border border-zinc-700 px-3.5 py-2.5 text-xs text-zinc-400 hover:border-red-500/40 hover:text-red-400 transition mt-2"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign Out
+            </button>
           </nav>
         </div>
 
@@ -251,9 +264,9 @@ export default function App() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+      <main className="flex-1 min-w-0 p-3 sm:p-6 lg:p-8 overflow-y-auto">
         {tab === 'dashboard' && <DashboardView analytics={analytics} />}
-        {tab === 'orders' && <OrdersView orders={orders} onRefresh={loadAllData} />}
+        {tab === 'orders' && <OrdersView orders={orders} settings={settings} onRefresh={loadAllData} />}
         {tab === 'menu' && (
           <MenuManagementView
             categories={categories}
@@ -264,6 +277,7 @@ export default function App() {
         {tab === 'payments' && <PaymentsView payments={payments} onRefresh={loadAllData} />}
         {tab === 'customers' && <CustomersView customers={customers} onRefresh={loadAllData} />}
         {tab === 'coupons' && <CouponsView coupons={coupons} onRefresh={loadAllData} />}
+        {tab === 'inventory' && <InventoryView inventory={inventory} onRefresh={loadAllData} />}
         {tab === 'reports' && (
           <ReportsSettingsView settings={settings} onRefresh={loadAllData} />
         )}

@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.core.security import get_current_admin
 from app.database.db import get_db
 from app.models.models import Order, User
-from app.services.report_service import compute_analytics, export_excel_report, export_pdf_report
+from app.services.report_service import compute_analytics, export_excel_report, export_pdf_report, get_sales_report
 
 router = APIRouter(prefix="/api/admin", tags=["Admin Analytics & Customers"])
 
@@ -11,6 +11,17 @@ router = APIRouter(prefix="/api/admin", tags=["Admin Analytics & Customers"])
 @router.get("/analytics")
 def get_analytics(admin=Depends(get_current_admin), db: Session = Depends(get_db)):
     return compute_analytics(db)
+
+
+@router.get("/sales-report")
+def sales_report(
+    start_date: str | None = None,
+    end_date: str | None = None,
+    tz_offset_minutes: int = 330,
+    admin=Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    return get_sales_report(db, start_date=start_date, end_date=end_date, tz_offset_minutes=tz_offset_minutes)
 
 
 @router.get("/reports/excel")

@@ -110,9 +110,9 @@ export default function CouponsView({ coupons, onRefresh }) {
         {coupons.map((c) => (
           <div
             key={c.id}
-            className="flex items-center justify-between rounded-2xl border border-gold/20 bg-charcoal p-4"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/20 bg-charcoal p-4 min-w-0"
           >
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="font-mono text-base font-bold text-gold-light">{c.code}</span>
                 <span className="rounded-full bg-gold/15 px-2.5 py-0.5 text-[11px] font-semibold text-gold-warm">

@@ -14,7 +14,7 @@ const STATUS_TABS = [
   ['cancelled', 'Cancelled'],
 ];
 
-export default function OrdersView({ orders, onRefresh }) {
+export default function OrdersView({ orders, settings, onRefresh }) {
   const [filter, setFilter] = useState('all');
   const [receiptOrder, setReceiptOrder] = useState(null);
   const [rejectModal, setRejectModal] = useState(null);
@@ -90,16 +90,16 @@ export default function OrdersView({ orders, onRefresh }) {
             return (
               <div
                 key={o.order_id}
-                className="rounded-2xl border border-gold/25 bg-charcoal p-5 flex flex-col justify-between gap-4"
+                className="min-w-0 rounded-2xl border border-gold/25 bg-charcoal p-4 sm:p-5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-base font-bold text-gold-light">
                           {o.order_id}
                         </span>
-                        <span className="rounded-full bg-gold/20 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-gold-warm">
+                        <span className="inline-flex items-center whitespace-nowrap rounded-full bg-gold/20 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-gold-warm">
                           {o.order_status.replace(/_/g, ' ')}
                         </span>
                       </div>
@@ -237,8 +237,16 @@ export default function OrdersView({ orders, onRefresh }) {
             </div>
             <div className="rounded-xl bg-white p-4 font-mono text-xs text-black">
               <div className="text-center border-b border-dashed border-zinc-400 pb-2 mb-2">
-                <div className="font-bold text-sm">FRUTOSH CAFÉ</div>
-                <div>Freshness with Personal Touch</div>
+                <div className="font-bold text-sm">
+                  {settings?.shop_name || 'FRUTOSH CAFÉ'}
+                </div>
+                <div>{settings?.tagline || 'Freshness with Personal Touch'}</div>
+                <div className="mt-1 text-[10px] leading-snug text-zinc-700">
+                  {settings?.shop_address || '135, Lakshminagar Busstop Near, Mudichur, Chennai - 600048'}
+                </div>
+                <div className="text-[10px] text-zinc-600">
+                  Ph: {settings?.contact_phone || '+91 80567 41226'}
+                </div>
               </div>
               <div>Order: {receiptOrder.order_id}</div>
               <div>Customer: {receiptOrder.customer_name} ({receiptOrder.customer_phone})</div>

@@ -195,3 +195,26 @@ class ReviewCreate(BaseModel):
 # --- Settings ---
 class SettingsUpdate(BaseModel):
     values: dict[str, Any]
+
+
+# --- Inventory ---
+class InventoryItemCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=160)
+    category: str = "General"
+    count: float = Field(..., ge=0)
+    unit: str = "pcs"
+    price: float = Field(..., ge=0)
+    stock_date: str
+    expiry_date: Optional[str] = None
+    notes: str = ""
+
+
+class InventoryItemUpdate(BaseModel):
+    name: Optional[str] = Field(None, min_length=1, max_length=160)
+    category: Optional[str] = None
+    count: Optional[float] = Field(None, ge=0)
+    unit: Optional[str] = None
+    price: Optional[float] = Field(None, ge=0)
+    stock_date: Optional[str] = None
+    expiry_date: Optional[str] = None
+    notes: Optional[str] = None

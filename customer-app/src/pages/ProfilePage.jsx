@@ -145,7 +145,7 @@ export default function ProfilePage({
     <div className="mx-auto max-w-3xl grid gap-6 md:grid-cols-2 pb-20">
       <form
         onSubmit={handleSaveProfile}
-        className="rounded-3xl border border-gold/25 bg-charcoal p-6 space-y-4 h-fit"
+        className="min-w-0 rounded-3xl border border-gold/25 bg-charcoal p-4 sm:p-6 space-y-4 h-fit"
       >
         <div className="flex items-center gap-2 text-gold-light">
           <User className="h-5 w-5" />
@@ -183,7 +183,7 @@ export default function ProfilePage({
         </button>
       </form>
 
-      <div className="rounded-3xl border border-gold/25 bg-charcoal p-6 space-y-4">
+      <div className="min-w-0 rounded-3xl border border-gold/25 bg-charcoal p-4 sm:p-6 space-y-4">
         <div className="flex items-center gap-2 text-gold-light">
           <MapPin className="h-5 w-5" />
           <h3 className="font-serif text-xl font-bold">Saved Addresses</h3>

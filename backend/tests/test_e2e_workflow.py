@@ -22,10 +22,10 @@ def client():
 def test_complete_customer_to_shop_workflow(client: TestClient):
     # 1. Verify seeded menu categories & products
     cats = client.get("/api/menu/categories").json()
-    assert len(cats) == 12
+    assert len(cats) == 13
 
     prods = client.get("/api/menu/products").json()
-    # 61 total items minus 5 ice creams with price=0 = 56 active priced items
+    # 65 total items minus 5 ice creams & 4 dips with price=0 = 56 active priced items
     assert len(prods) == 56
 
     # 2. Customer login (seeded demo customer)

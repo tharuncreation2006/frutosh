@@ -226,16 +226,16 @@ export default function CartCheckoutPage({
   return (
     <div className="grid gap-6 lg:grid-cols-5 pb-20">
       {/* Left: Cart Items */}
-      <div className="lg:col-span-3 space-y-4">
+      <div className="lg:col-span-3 min-w-0 space-y-4">
         <h2 className="font-serif text-2xl font-bold text-gold-light">Your Cart</h2>
 
         <div className="space-y-3">
           {detailedItems.map((ci) => (
             <div
               key={ci.product_id}
-              className="flex items-center justify-between gap-4 rounded-2xl border border-gold/20 bg-charcoal p-4"
+              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 rounded-2xl border border-gold/20 bg-charcoal p-3.5 sm:p-4"
             >
-              <div className="flex items-center gap-3 min-w-0">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 {ci.product.image_url && (
                   <img
                     src={ci.product.image_url}
@@ -243,45 +243,57 @@ export default function CartCheckoutPage({
                     className="h-14 w-14 rounded-xl object-cover shrink-0"
                   />
                 )}
-                <div className="min-w-0">
-                  <div className="font-semibold text-white truncate">{ci.product.name}</div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold text-white break-words sm:truncate">{ci.product.name}</div>
                   <div className="text-xs text-zinc-400">₹{ci.product.price} each</div>
                   {ci.special_instructions && (
-                    <div className="text-[11px] italic text-gold-light mt-0.5">
+                    <div className="text-[11px] italic text-gold-light mt-0.5 break-words">
                       Note: {ci.special_instructions}
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 w-full sm:w-auto border-t border-white/5 pt-2.5 sm:border-t-0 sm:pt-0">
                 <div className="flex items-center gap-2 rounded-full border border-gold/40 bg-obsidian px-2.5 py-1">
-                  <button onClick={() => onDec(ci.product_id)} className="text-gold hover:text-white">
+                  <button
+                    type="button"
+                    onClick={() => onDec(ci.product_id)}
+                    className="text-gold hover:text-white"
+                  >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
                   <span className="min-w-[18px] text-center text-sm font-bold">{ci.quantity}</span>
-                  <button onClick={() => onInc(ci.product_id)} className="text-gold hover:text-white">
+                  <button
+                    type="button"
+                    onClick={() => onInc(ci.product_id)}
+                    className="text-gold hover:text-white"
+                  >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
                 </div>
-                <div className="w-16 text-right font-bold text-gold-warm">
-                  ₹{(ci.product.price * ci.quantity).toFixed(0)}
+                <div className="flex items-center gap-3">
+                  <div className="sm:w-16 text-right font-bold text-gold-warm">
+                    ₹{(ci.product.price * ci.quantity).toFixed(0)}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onRemove(ci.product_id)}
+                    className="text-zinc-500 hover:text-red-400 transition"
+                    aria-label={`Remove ${ci.product.name}`}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
                 </div>
-                <button
-                  onClick={() => onRemove(ci.product_id)}
-                  className="text-zinc-500 hover:text-red-400 transition"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
               </div>
             </div>
           ))}
         </div>
 
         {/* Coupons */}
-        <div className="rounded-2xl border border-gold/20 bg-charcoal p-4 space-y-3">
+        <div className="rounded-2xl border border-gold/20 bg-charcoal p-3.5 sm:p-4 space-y-3">
           <div className="flex items-center gap-2 text-sm font-semibold text-gold-light">
-            <Tag className="h-4 w-4" />
+            <Tag className="h-4 w-4 shrink-0" />
             Apply Discount Coupon
           </div>
           <div className="flex gap-2">
@@ -290,12 +302,12 @@ export default function CartCheckoutPage({
               value={couponInput}
               onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
               placeholder="Enter coupon code (e.g. FRUTOSH10)"
-              className="flex-1 rounded-xl border border-zinc-700 bg-obsidian px-3.5 py-2 text-sm uppercase text-white focus:border-gold focus:outline-none"
+              className="min-w-0 flex-1 rounded-xl border border-zinc-700 bg-obsidian px-3 py-2 text-sm uppercase text-white focus:border-gold focus:outline-none"
             />
             <button
               type="button"
               onClick={() => handleApplyCoupon()}
-              className="rounded-xl border border-gold px-4 py-2 text-xs font-bold text-gold hover:bg-gold hover:text-black transition"
+              className="shrink-0 rounded-xl border border-gold px-4 py-2 text-xs font-bold text-gold hover:bg-gold hover:text-black transition"
             >
               Apply
             </button>
@@ -326,7 +338,7 @@ export default function CartCheckoutPage({
       {/* Right: Checkout Form */}
       <form
         onSubmit={handlePlaceOrder}
-        className="lg:col-span-2 h-fit rounded-3xl border border-gold/30 bg-charcoal p-6 space-y-4"
+        className="lg:col-span-2 min-w-0 h-fit rounded-3xl border border-gold/30 bg-charcoal p-4 sm:p-6 space-y-4"
       >
         <h3 className="font-serif text-xl font-bold text-gold-light">Checkout &amp; Payment</h3>
 

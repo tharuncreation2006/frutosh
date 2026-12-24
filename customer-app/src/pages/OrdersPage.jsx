@@ -58,18 +58,18 @@ export default function OrdersPage({
         <h2 className="font-serif text-2xl font-bold text-gold-light">
           Order Tracking &amp; History
         </h2>
-        <form onSubmit={handleLookup} className="flex gap-2">
-          <div className="relative">
+        <form onSubmit={handleLookup} className="flex w-full sm:w-auto flex-wrap items-center gap-2">
+          <div className="relative min-w-0 flex-1 sm:flex-initial">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
             <input
               type="text"
               value={lookupId}
               onChange={(e) => setLookupId(e.target.value)}
               placeholder="Track Order ID (e.g. FRU10001)"
-              className="rounded-full border border-gold/30 bg-charcoal py-1.5 pl-9 pr-4 text-xs text-white focus:border-gold focus:outline-none"
+              className="w-full sm:w-56 rounded-full border border-gold/30 bg-charcoal py-1.5 pl-9 pr-4 text-xs text-white focus:border-gold focus:outline-none"
             />
           </div>
-          <button className="rounded-full border border-gold px-3.5 py-1.5 text-xs font-semibold text-gold hover:bg-gold hover:text-black transition">
+          <button className="shrink-0 rounded-full border border-gold px-3.5 py-1.5 text-xs font-semibold text-gold hover:bg-gold hover:text-black transition">
             Track
           </button>
           {lookedUpOrder && (

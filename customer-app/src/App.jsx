@@ -205,7 +205,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col overflow-x-clip">
       <Navbar
         view={view}
         setView={setView}
@@ -219,7 +219,7 @@ export default function App() {
         onOpenSupport={() => setShowSupport(true)}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 min-w-0 px-3 sm:px-4 pt-5 sm:pt-6">
         {view === 'home' && (
           <HomePage
             categories={categories}
@@ -350,7 +350,7 @@ export default function App() {
         />
       )}
 
-      <InvoiceModal order={invoiceOrder} onClose={() => setInvoiceOrder(null)} />
+      <InvoiceModal order={invoiceOrder} settings={settings} onClose={() => setInvoiceOrder(null)} />
 
       {showSupport && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">

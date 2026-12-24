@@ -42,10 +42,10 @@ export default function CustomersView({ customers, onRefresh }) {
         {filtered.map((c) => (
           <div
             key={c.id}
-            className="rounded-2xl border border-gold/20 bg-charcoal p-5 space-y-3"
+            className="min-w-0 rounded-2xl border border-gold/20 bg-charcoal p-4 sm:p-5 space-y-3"
           >
-            <div className="flex items-start justify-between">
-              <div>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <strong className="text-base text-white">{c.name}</strong>
                   <span className="font-mono text-[11px] text-gold">{c.id}</span>

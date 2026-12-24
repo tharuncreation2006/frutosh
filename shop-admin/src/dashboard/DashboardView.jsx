@@ -73,8 +73,8 @@ export default function DashboardView({ analytics }) {
       {/* Charts & Tables */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Daily Revenue Bar Chart */}
-        <div className="lg:col-span-2 rounded-2xl border border-gold/20 bg-charcoal p-5 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-2 min-w-0 rounded-2xl border border-gold/20 bg-charcoal p-4 sm:p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
             <h3 className="font-serif text-lg font-bold text-gold-light">Daily Revenue Trend</h3>
             <span className="text-xs text-zinc-400">Total: ₹{kpis.total_revenue}</span>
           </div>
@@ -83,23 +83,25 @@ export default function DashboardView({ analytics }) {
               No sales data recorded yet. Place an order from the Customer App to see live charts.
             </p>
           ) : (
-            <div className="flex items-end gap-2 h-48 pt-4">
-              {daily_sales.map((d) => (
-                <div key={d.date} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                  <span className="text-[10px] text-gold-warm font-semibold">₹{d.revenue}</span>
-                  <div
-                    className="w-full max-w-[38px] rounded-t-lg bg-gradient-to-t from-gold-dark to-gold-warm transition-all"
-                    style={{ height: `${Math.max(8, (d.revenue / maxDaily) * 100)}%` }}
-                  />
-                  <span className="text-[10px] text-zinc-400">{d.date.slice(5)}</span>
-                </div>
-              ))}
+            <div className="overflow-x-auto">
+              <div className="flex items-end gap-2 h-48 pt-4 min-w-[320px]">
+                {daily_sales.map((d) => (
+                  <div key={d.date} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end min-w-[28px]">
+                    <span className="text-[10px] text-gold-warm font-semibold">₹{d.revenue}</span>
+                    <div
+                      className="w-full max-w-[38px] rounded-t-lg bg-gradient-to-t from-gold-dark to-gold-warm transition-all"
+                      style={{ height: `${Math.max(8, (d.revenue / maxDaily) * 100)}%` }}
+                    />
+                    <span className="text-[10px] text-zinc-400">{d.date.slice(5)}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>
 
         {/* Best Sellers */}
-        <div className="rounded-2xl border border-gold/20 bg-charcoal p-5 space-y-3">
+        <div className="min-w-0 rounded-2xl border border-gold/20 bg-charcoal p-4 sm:p-5 space-y-3">
           <h3 className="font-serif text-lg font-bold text-gold-light">Best-Selling Items</h3>
           {best_sellers.length === 0 ? (
             <p className="text-xs text-zinc-500 py-8 text-center">No items sold yet.</p>

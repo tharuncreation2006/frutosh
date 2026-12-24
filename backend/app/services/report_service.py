@@ -193,3 +193,123 @@ def export_pdf_report(db: Session) -> bytes:
 
     c.save()
     return buf.getvalue()
+
+
+def get_sales_report(
+    db: Session,
+    start_date: str | None = None,
+    end_date: str | None = None,
+    tz_offset_minutes: int = 330,
+) -> dict:
+    """Computes printable sales summary, item breakdown, and orders for a date or date range."""
+    offset = timedelta(minutes=tz_offset_minutes)
+    local_today = (datetime.now(timezone.utc) + offset).date().isoformat()
+    start_str = (start_date or local_today).strip()
+    end_str = (end_date or start_str).strip()
+    if end_str < start_str:
+        start_str, end_str = end_str, start_str
+
+    orders = db.query(Order).order_by(Order.created_at.desc()).all()
+
+    matched_orders = []
+    valid_orders = 0
+    completed_orders = 0
+    cancelled_orders = 0
+    gross_sales = 0.0
+    subtotal_sum = 0.0
+    tax_sum = 0.0
+    discount_sum = 0.0
+    delivery_sum = 0.0
+    paid_amount = 0.0
+    pending_amount = 0.0
+
+    payment_map = defaultdict(lambda: {"method": "", "count": 0, "amount": 0.0})
+    item_map = defaultdict(lambda: {"name": "", "quantity": 0, "revenue": 0.0})
+
+    for o in orders:
+        created_utc = o.created_at.replace(tzinfo=timezone.utc) if o.created_at.tzinfo is None else o.created_at
+        local_dt = created_utc + offset
+        day_str = local_dt.date().isoformat()
+        if not (start_str <= day_str <= end_str):
+            continue
+
+        is_closed = o.order_status in ("cancelled", "rejected")
+        if is_closed:
+            cancelled_orders += 1
+        else:
+            valid_orders += 1
+            gross_sales += float(o.total_amount or 0)
+            subtotal_sum += float(o.subtotal or 0)
+            tax_sum += float(o.tax_amount or 0)
+            discount_sum += float(o.discount or 0)
+            delivery_sum += float(o.delivery_charge or 0)
+            if o.payment_status == "paid":
+                paid_amount += float(o.total_amount or 0)
+            else:
+                pending_amount += float(o.total_amount or 0)
+
+            pm = o.payment_method or "UPI"
+            payment_map[pm]["method"] = pm
+            payment_map[pm]["count"] += 1
+            payment_map[pm]["amount"] += float(o.total_amount or 0)
+
+            for it in (o.items or []):
+                pid = it.get("product_id", it.get("product_name"))
+                item_map[pid]["name"] = it.get("product_name", "Item")
+                item_map[pid]["quantity"] += int(it.get("quantity", 0))
+                item_map[pid]["revenue"] += float(it.get("total", 0.0))
+
+        if o.order_status == "completed":
+            completed_orders += 1
+
+        matched_orders.append({
+            "order_id": o.order_id,
+            "customer_name": o.customer_name,
+            "customer_phone": o.customer_phone,
+            "order_type": o.order_type,
+            "order_status": o.order_status,
+            "payment_method": o.payment_method,
+            "payment_status": o.payment_status,
+            "subtotal": o.subtotal,
+            "tax_amount": o.tax_amount,
+            "discount": o.discount,
+            "delivery_charge": o.delivery_charge,
+            "total_amount": o.total_amount,
+            "items_count": sum(int(i.get("quantity", 0)) for i in (o.items or [])),
+            "created_at": o.created_at.isoformat() if o.created_at else None,
+            "local_time": local_dt.strftime("%Y-%m-%d %I:%M %p"),
+        })
+
+    item_sales = sorted(
+        (
+            {"name": v["name"], "quantity": v["quantity"], "revenue": round(v["revenue"], 2)}
+            for v in item_map.values()
+        ),
+        key=lambda x: (x["revenue"], x["quantity"]),
+        reverse=True,
+    )
+    payment_breakdown = [
+        {"method": v["method"], "count": v["count"], "amount": round(v["amount"], 2)}
+        for v in payment_map.values()
+    ]
+
+    return {
+        "start_date": start_str,
+        "end_date": end_str,
+        "summary": {
+            "total_orders": len(matched_orders),
+            "valid_orders": valid_orders,
+            "completed_orders": completed_orders,
+            "cancelled_orders": cancelled_orders,
+            "subtotal": round(subtotal_sum, 2),
+            "tax_amount": round(tax_sum, 2),
+            "discount": round(discount_sum, 2),
+            "delivery_charge": round(delivery_sum, 2),
+            "gross_sales": round(gross_sales, 2),
+            "paid_amount": round(paid_amount, 2),
+            "pending_amount": round(pending_amount, 2),
+        },
+        "payment_breakdown": payment_breakdown,
+        "item_sales": item_sales,
+        "orders": matched_orders,
+    }

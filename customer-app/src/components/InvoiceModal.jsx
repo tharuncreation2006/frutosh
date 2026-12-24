@@ -1,7 +1,7 @@
 import React from 'react';
 import { Printer, X } from 'lucide-react';
 
-export default function InvoiceModal({ order, onClose }) {
+export default function InvoiceModal({ order, settings, onClose }) {
   if (!order) return null;
 
   return (
@@ -16,8 +16,18 @@ export default function InvoiceModal({ order, onClose }) {
 
         <div className="rounded-xl bg-white p-5 font-mono text-xs text-black shadow-inner">
           <div className="text-center border-b border-dashed border-zinc-400 pb-3 mb-3">
-            <div className="text-base font-bold tracking-widest">FRUTOSH CAFÉ</div>
-            <div className="text-[11px] text-zinc-600">Freshness with Personal Touch</div>
+            <div className="text-base font-bold tracking-widest">
+              {settings?.shop_name || 'FRUTOSH CAFÉ'}
+            </div>
+            <div className="text-[11px] text-zinc-600">
+              {settings?.tagline || 'Freshness with Personal Touch'}
+            </div>
+            <div className="mt-1 text-[10px] leading-snug text-zinc-700">
+              {settings?.shop_address || '135, Lakshminagar Busstop Near, Mudichur, Chennai - 600048'}
+            </div>
+            <div className="text-[10px] text-zinc-600">
+              Ph: {settings?.contact_phone || '+91 80567 41226'}
+            </div>
           </div>
 
           <div className="space-y-1 mb-3 text-[11px]">

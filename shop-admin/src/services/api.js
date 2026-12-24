@@ -31,7 +31,23 @@ export const adminApi = {
 
   // Analytics & Reports
   getAnalytics: () => request('/api/admin/analytics'),
+  getSalesReport: (startDate, endDate, tzOffset = -new Date().getTimezoneOffset()) => {
+    const params = new URLSearchParams();
+    if (startDate) params.set('start_date', startDate);
+    if (endDate) params.set('end_date', endDate);
+    params.set('tz_offset_minutes', String(tzOffset));
+    return request(`/api/admin/sales-report?${params.toString()}`);
+  },
   downloadReportUrl: (type) => `${API_BASE}/api/admin/reports/${type}`,
+
+  // Inventory
+  getInventory: () => request('/api/inventory/admin'),
+  createInventoryItem: (body) =>
+    request('/api/inventory/admin', { method: 'POST', body: JSON.stringify(body) }),
+  updateInventoryItem: (id, body) =>
+    request(`/api/inventory/admin/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteInventoryItem: (id) =>
+    request(`/api/inventory/admin/${id}`, { method: 'DELETE' }),
 
   // Menu Management
   getMenuAll: () => request('/api/menu/admin/all'),

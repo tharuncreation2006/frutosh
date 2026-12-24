@@ -186,3 +186,19 @@ class ShopSetting(Base):
     key = Column(String(80), primary_key=True)
     value = Column(JSON, nullable=False)
     updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class InventoryItem(Base):
+    __tablename__ = "inventory_items"
+
+    id = Column(String, primary_key=True, index=True)
+    name = Column(String(160), nullable=False, index=True)
+    category = Column(String(80), default="General")
+    count = Column(Float, nullable=False, default=0.0)
+    unit = Column(String(30), default="pcs")
+    price = Column(Float, nullable=False, default=0.0)
+    stock_date = Column(String(20), nullable=False)
+    expiry_date = Column(String(20), nullable=True)
+    notes = Column(Text, default="")
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
