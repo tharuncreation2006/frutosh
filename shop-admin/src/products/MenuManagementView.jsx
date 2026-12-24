@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Camera, Edit3, Image as ImageIcon, Plus, Trash2, Upload, X } from 'lucide-react';
-import { adminApi } from '../services/api';
+import { adminApi, resolveMediaUrl } from '../services/api';
 
 export default function MenuManagementView({ categories, products, onRefresh }) {
   const [catFilter, setCatFilter] = useState('all');
@@ -206,7 +206,7 @@ export default function MenuManagementView({ categories, products, onRefresh }) 
                   className="group relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-gold/25 bg-obsidian flex items-center justify-center hover:border-gold transition"
                 >
                   {p.image_url ? (
-                    <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
+                    <img src={resolveMediaUrl(p.image_url)} alt={p.name} className="h-full w-full object-cover" />
                   ) : (
                     <ImageIcon className="h-5 w-5 text-zinc-500" />
                   )}
@@ -325,7 +325,7 @@ export default function MenuManagementView({ categories, products, onRefresh }) 
                       className="group relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-gold/25 bg-obsidian flex items-center justify-center hover:border-gold transition"
                     >
                       {p.image_url ? (
-                        <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
+                        <img src={resolveMediaUrl(p.image_url)} alt={p.name} className="h-full w-full object-cover" />
                       ) : (
                         <ImageIcon className="h-4 w-4 text-zinc-500" />
                       )}
@@ -488,7 +488,7 @@ export default function MenuManagementView({ categories, products, onRefresh }) 
                   <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-gold/30 bg-obsidian flex items-center justify-center">
                     {form.image_url && !imagePreviewErr ? (
                       <img
-                        src={form.image_url}
+                        src={resolveMediaUrl(form.image_url)}
                         alt={form.name || 'Preview'}
                         onError={() => setImagePreviewErr(true)}
                         className="h-full w-full object-cover"
@@ -588,7 +588,7 @@ export default function MenuManagementView({ categories, products, onRefresh }) 
             <div className="relative h-48 w-full overflow-hidden rounded-2xl border border-gold/30 bg-obsidian flex items-center justify-center">
               {imageFormUrl && !imagePreviewErr ? (
                 <img
-                  src={imageFormUrl}
+                  src={resolveMediaUrl(imageFormUrl)}
                   alt={imageEditing.name}
                   onError={() => setImagePreviewErr(true)}
                   className="h-full w-full object-cover"

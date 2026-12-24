@@ -9,7 +9,7 @@ import {
   Tag,
   Trash2,
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, resolveMediaUrl } from '../services/api';
 
 const PAYMENT_METHODS = [
   'UPI',
@@ -238,7 +238,7 @@ export default function CartCheckoutPage({
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 {ci.product.image_url && (
                   <img
-                    src={ci.product.image_url}
+                    src={resolveMediaUrl(ci.product.image_url)}
                     alt={ci.product.name}
                     className="h-14 w-14 rounded-xl object-cover shrink-0"
                   />

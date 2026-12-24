@@ -1,5 +1,13 @@
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
+export function resolveMediaUrl(url) {
+  if (!url) return '';
+  if (url.startsWith('/uploads/') && API_BASE) {
+    return `${API_BASE.replace(/\/$/, '')}${url}`;
+  }
+  return url;
+}
+
 function getToken() {
   return localStorage.getItem('frutosh_customer_token') || '';
 }

@@ -63,6 +63,11 @@ app.include_router(settings_routes.router)
 app.include_router(ws.router)
 
 
+@app.get("/")
+def root():
+    return {"status": "ok", "brand": "FRUTOSH CAFÉ", "docs": "/docs", "health": "/api/health"}
+
+
 @app.get("/api/health")
 def health_check():
     return {"status": "ok", "brand": "FRUTOSH CAFÉ", "tagline": settings.TAGLINE}

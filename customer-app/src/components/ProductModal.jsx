@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Minus, Plus, Star, X } from 'lucide-react';
-import { api } from '../services/api';
+import { api, resolveMediaUrl } from '../services/api';
 
 export default function ProductModal({ product, onClose, onAddToCart, user }) {
   const [qty, setQty] = useState(1);
@@ -48,7 +48,7 @@ export default function ProductModal({ product, onClose, onAddToCart, user }) {
         <div className="relative h-64 sm:h-72 w-full bg-zinc-900">
           {product.image_url && (
             <img
-              src={product.image_url}
+              src={resolveMediaUrl(product.image_url)}
               alt={product.name}
               className="h-full w-full object-cover"
             />

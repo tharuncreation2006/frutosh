@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Heart, Minus, Plus, Sparkles } from 'lucide-react';
+import { resolveMediaUrl } from '../services/api';
 
 export default function ProductCard({
   product,
@@ -33,7 +34,7 @@ export default function ProductCard({
       >
         {!imgErr && product.image_url ? (
           <img
-            src={product.image_url}
+            src={resolveMediaUrl(product.image_url)}
             alt={product.name}
             onError={() => setImgErr(true)}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

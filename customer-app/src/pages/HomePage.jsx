@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Award, Flame, Sparkles, Tag, ThumbsUp } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
+import { resolveMediaUrl } from '../services/api';
 
 export default function HomePage({
   categories,
@@ -95,7 +96,7 @@ export default function HomePage({
               <div className="h-24 w-full overflow-hidden bg-zinc-900">
                 {cat.image_url && (
                   <img
-                    src={cat.image_url}
+                    src={resolveMediaUrl(cat.image_url)}
                     alt={cat.name}
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
                     loading="lazy"
