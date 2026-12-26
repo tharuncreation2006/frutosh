@@ -225,9 +225,9 @@ export default function App() {
   const pendingCount = orders.filter((o) => o.order_status === 'placed').length;
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row overflow-x-clip">
+    <div className="min-h-[100dvh] flex flex-col md:flex-row overflow-x-clip">
       {/* Sidebar */}
-      <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-gold/20 bg-charcoal/90 p-4 flex flex-col justify-between no-print">
+      <aside className="sticky top-0 z-30 w-full md:static md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-gold/20 bg-charcoal/95 backdrop-blur-xl md:bg-charcoal/90 p-3.5 sm:p-4 flex flex-col justify-between no-print">
         <div>
           <div className="flex items-center justify-between md:mb-6">
             <div className="flex items-center gap-2.5">

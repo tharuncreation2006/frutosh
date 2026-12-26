@@ -1,0 +1,19 @@
+{
+  "name": "FRUTOSH CAFÉ Admin",
+  "short_name": "Frutosh Admin",
+  "description": "Shop Owner & Admin Portal for FRUTOSH CAFÉ",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "/frutosh-logo.png",
+      "sizes": "320x320",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
