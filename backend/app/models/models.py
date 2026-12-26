@@ -48,6 +48,15 @@ class Admin(Base):
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
 
+class AdminSession(Base):
+    __tablename__ = "admin_sessions"
+
+    id = Column(String, primary_key=True, index=True)
+    admin_id = Column(String, ForeignKey("admins.id"), nullable=False, index=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+
+
 class Category(Base):
     __tablename__ = "categories"
 

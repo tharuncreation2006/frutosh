@@ -3,6 +3,8 @@ import {
   BarChart3,
   ClipboardList,
   CreditCard,
+  Eye,
+  EyeOff,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -36,7 +38,9 @@ export default function App() {
   const [admin, setAdmin] = useState(null);
   const [userId, setUserId] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loginErr, setLoginErr] = useState('');
+  const [canReplaceSession, setCanReplaceSession] = useState(false);
   const [tab, setTab] = useState('dashboard');
 
   const [analytics, setAnalytics] = useState(null);
@@ -111,20 +115,32 @@ export default function App() {
     return () => ws.close();
   }, [admin?.id]);
 
-  async function handleLogin(e) {
-    e.preventDefault();
+  async function handleLogin(e, replaceOldest = false) {
+    if (e?.preventDefault) e.preventDefault();
     setLoginErr('');
+    setCanReplaceSession(false);
     try {
-      const res = await adminApi.login({ user_id: userId, password });
+      const res = await adminApi.login({
+        user_id: userId,
+        password,
+        replace_oldest: replaceOldest,
+      });
       localStorage.setItem('frutosh_admin_token', res.access_token);
+      setShowPassword(false);
       setAdmin(res.admin);
       loadAllData();
     } catch (err) {
       setLoginErr(err.message);
+      if (err.message?.includes('Maximum 3')) {
+        setCanReplaceSession(true);
+      }
     }
   }
 
-  function handleLogout() {
+  async function handleLogout() {
+    try {
+      await adminApi.logout();
+    } catch {}
     localStorage.removeItem('frutosh_admin_token');
     setAdmin(null);
   }
@@ -153,12 +169,21 @@ export default function App() {
           </div>
 
           {loginErr && (
-            <div className="rounded-xl border border-red-500/40 bg-red-950/50 px-3 py-2 text-xs text-red-300">
-              {loginErr}
+            <div className="rounded-xl border border-red-500/40 bg-red-950/50 px-3 py-2 text-xs text-red-300 space-y-2">
+              <div>{loginErr}</div>
+              {canReplaceSession && (
+                <button
+                  type="button"
+                  onClick={() => handleLogin(null, true)}
+                  className="w-full rounded-lg border border-gold/50 bg-gold/15 px-3 py-1.5 text-[11px] font-semibold text-gold-light hover:bg-gold hover:text-black transition"
+                >
+                  Sign out oldest device &amp; sign in
+                </button>
+              )}
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-3">
+          <form onSubmit={(e) => handleLogin(e, false)} className="space-y-3">
             <input
               type="text"
               required
@@ -168,15 +193,26 @@ export default function App() {
               placeholder="User ID"
               className="w-full rounded-xl border border-zinc-700 bg-obsidian px-4 py-3 text-sm text-white focus:border-gold focus:outline-none"
             />
-            <input
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              className="w-full rounded-xl border border-zinc-700 bg-obsidian px-4 py-3 text-sm text-white focus:border-gold focus:outline-none"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                className="w-full rounded-xl border border-zinc-700 bg-obsidian pl-4 pr-11 py-3 text-sm text-white focus:border-gold focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                title={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-zinc-400 hover:text-gold-light transition"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
             <button type="submit" className="gold-btn w-full rounded-xl py-3 text-sm">
               Sign In to Shop Admin
             </button>
@@ -204,7 +240,12 @@ export default function App() {
                 <h1 className="font-serif text-lg font-bold tracking-widest gold-gradient-text">
                   FRUTOSH CAFÉ
                 </h1>
-                <p className="text-[11px] text-zinc-400">Shop Admin · {admin.name}</p>
+                <p className="text-[11px] text-zinc-400">
+                  Shop Admin · {admin.name}
+                  {admin.max_sessions
+                    ? ` (${admin.active_sessions || 1}/${admin.max_sessions} active)`
+                    : ''}
+                </p>
               </div>
             </div>
             <button

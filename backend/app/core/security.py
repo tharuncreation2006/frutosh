@@ -84,7 +84,7 @@ def get_current_admin(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security_scheme),
     db: Session = Depends(get_db),
 ):
-    from app.models.models import Admin
+    from app.models.models import Admin, AdminSession
 
     if not credentials:
         raise HTTPException(
@@ -100,4 +100,33 @@ def get_current_admin(
     admin = db.query(Admin).filter(Admin.id == payload.get("sub")).first()
     if not admin or not admin.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Admin not found or inactive")
+
+    sid = payload.get("sid")
+    if sid:
+        session = (
+            db.query(AdminSession)
+            .filter(AdminSession.id == sid, AdminSession.admin_id == admin.id)
+            .first()
+        )
+        if not session:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Session signed out or replaced. Please sign in again.",
+            )
+        exp = (
+            session.expires_at.replace(tzinfo=timezone.utc)
+            if session.expires_at.tzinfo is None
+            else session.expires_at
+        )
+        if exp <= datetime.now(timezone.utc):
+            db.delete(session)
+            db.commit()
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Session expired. Please sign in again.",
+            )
+        admin._session_id = sid
+    else:
+        admin._session_id = None
+
     return admin

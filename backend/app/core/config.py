@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     RAZORPAY_KEY_SECRET: str = ""
 
     class Config:
-        env_file = ".env"
+        env_file = str(BASE_DIR / ".env")
 
 
 settings = Settings()

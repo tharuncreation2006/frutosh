@@ -33,6 +33,7 @@ async function request(path, options = {}) {
 export const adminApi = {
   // Auth
   login: (body) => request('/api/auth/admin/login', { method: 'POST', body: JSON.stringify(body) }),
+  logout: () => request('/api/auth/admin/logout', { method: 'POST' }),
   getMe: () => request('/api/auth/admin/me'),
   changePassword: (body) =>
     request('/api/auth/admin/change-password', { method: 'POST', body: JSON.stringify(body) }),

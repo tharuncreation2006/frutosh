@@ -47,6 +47,7 @@ class AdminLogin(BaseModel):
     user_id: Optional[str] = None
     email: Optional[str] = None
     password: str
+    replace_oldest: bool = False
 
 
 class AdminPasswordChange(BaseModel):
