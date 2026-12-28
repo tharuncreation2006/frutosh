@@ -1,10 +1,15 @@
 from contextlib import asynccontextmanager
+import logging
+import time
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import inspect
+from sqlalchemy.exc import IntegrityError
 from app.core.config import settings
 from app.database.db import Base, SessionLocal, engine
 from app.database.seed import seed_database
+from app.models.models import Admin, Category
 from app.routes import (
     admin,
     auth,
@@ -20,15 +25,44 @@ from app.routes import (
     ws,
 )
 
+logger = logging.getLogger("frutosh.startup")
+
+
+def _init_database_once():
+    inspector = inspect(engine)
+    required_tables = ("admins", "admin_sessions", "inventory_items")
+    if not all(inspector.has_table(t) for t in required_tables):
+        Base.metadata.create_all(bind=engine)
+
+    db = SessionLocal()
+    try:
+        needs_seed = (
+            db.query(Admin).first() is None
+            or db.query(Category).filter(Category.id == "cat-dips").first() is None
+        )
+        if needs_seed:
+            seed_database(db)
+    except IntegrityError:
+        db.rollback()
+    finally:
+        db.close()
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    try:
-        seed_database(db)
-    finally:
-        db.close()
+    last_err = None
+    for attempt in range(3):
+        try:
+            _init_database_once()
+            last_err = None
+            break
+        except Exception as exc:
+            last_err = exc
+            logger.warning("Startup DB init attempt %d failed: %s", attempt + 1, exc)
+            if attempt < 2:
+                time.sleep(1.0)
+    if last_err is not None:
+        logger.error("Database initialization failed after retries: %s", last_err)
     yield
 
 

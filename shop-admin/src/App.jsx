@@ -100,7 +100,16 @@ export default function App() {
 
   useEffect(() => {
     if (!admin) return;
-    const ws = new WebSocket(createAdminWsUrl());
+    const wsUrl = createAdminWsUrl();
+    const isServerless = wsUrl.includes('vercel.app');
+    if (isServerless) {
+      const id = setInterval(() => {
+        if (!document.hidden) loadAllData();
+      }, 20000);
+      return () => clearInterval(id);
+    }
+
+    const ws = new WebSocket(wsUrl);
     ws.onmessage = (ev) => {
       try {
         const msg = JSON.parse(ev.data);

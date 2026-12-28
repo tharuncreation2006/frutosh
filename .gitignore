@@ -21,3 +21,8 @@ build/
 *.log
 .DS_Store
 Thumbs.db
+
+# Android APK build artifacts & signing keys
+shop-admin-android/build/
+*.jks
+*.apk

@@ -87,8 +87,11 @@ export default function App() {
     loadInitialData();
     loadUserContext();
 
-    // Public WebSocket for live menu price/availability updates
-    const ws = new WebSocket(createWsUrl('/ws/public'));
+    // Public WebSocket for live menu price/availability updates (skip on Vercel serverless)
+    const wsUrl = createWsUrl('/ws/public');
+    if (wsUrl.includes('vercel.app')) return;
+
+    const ws = new WebSocket(wsUrl);
     ws.onmessage = (ev) => {
       try {
         const msg = JSON.parse(ev.data);
@@ -104,7 +107,18 @@ export default function App() {
 
   useEffect(() => {
     if (!user) return;
-    const ws = new WebSocket(createWsUrl(`/ws/customer/${user.id}`));
+    const wsUrl = createWsUrl(`/ws/customer/${user.id}`);
+    if (wsUrl.includes('vercel.app')) {
+      const id = setInterval(() => {
+        if (!document.hidden) {
+          api.getMyOrders().then(setOrders).catch(() => {});
+          api.getNotifications().then(setNotifications).catch(() => {});
+        }
+      }, 20000);
+      return () => clearInterval(id);
+    }
+
+    const ws = new WebSocket(wsUrl);
     ws.onmessage = (ev) => {
       try {
         const msg = JSON.parse(ev.data);
