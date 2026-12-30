@@ -298,6 +298,7 @@ def seed_database(db: Session):
 
     # 5. Seed / migrate Shop Settings
     target_contact_defaults = {
+        "tax_rate": (5.0, 0.0),
         "contact_phone": ("+91 98765 43210", "+91 80567 41226"),
         "contact_email": ("hello@frutoshcafe.com", "Frutoshcafe@gmail.com"),
         "shop_address": (
@@ -312,7 +313,7 @@ def seed_database(db: Session):
             "tagline": "Freshness with Personal Touch",
             "currency": "INR",
             "currency_symbol": "₹",
-            "tax_rate": 5.0,
+            "tax_rate": 0.0,
             "delivery_enabled": True,
             "delivery_charge": 30.0,
             "free_delivery_above": 300.0,

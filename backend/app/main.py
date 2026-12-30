@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from app.core.config import settings
 from app.database.db import Base, SessionLocal, engine
 from app.database.seed import seed_database
-from app.models.models import Admin, Category
+from app.models.models import Admin, Category, ShopSetting
 from app.routes import (
     admin,
     auth,
@@ -36,11 +36,16 @@ def _init_database_once():
 
     db = SessionLocal()
     try:
+        tax_row = db.query(ShopSetting).filter(ShopSetting.key == "tax_rate").first()
         needs_seed = (
             db.query(Admin).first() is None
             or db.query(Category).filter(Category.id == "cat-dips").first() is None
+            or (tax_row is not None and isinstance(tax_row.value, dict) and tax_row.value.get("val") != 0.0)
         )
         if needs_seed:
+            if tax_row is not None and isinstance(tax_row.value, dict) and tax_row.value.get("val") != 0.0:
+                tax_row.value = {"val": 0.0}
+                db.commit()
             seed_database(db)
     except IntegrityError:
         db.rollback()

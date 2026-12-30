@@ -77,10 +77,12 @@ export default function InvoiceModal({ order, settings, onClose }) {
                 <span>-₹{Number(order.discount).toFixed(2)}</span>
               </div>
             )}
-            <div className="flex justify-between">
-              <span>Taxes (GST)</span>
-              <span>₹{Number(order.tax_amount).toFixed(2)}</span>
-            </div>
+            {order.tax_amount > 0 && (
+              <div className="flex justify-between">
+                <span>Taxes (GST)</span>
+                <span>₹{Number(order.tax_amount).toFixed(2)}</span>
+              </div>
+            )}
             {order.delivery_charge > 0 && (
               <div className="flex justify-between">
                 <span>Delivery</span>

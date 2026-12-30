@@ -77,7 +77,7 @@ export default function ReportsSettingsView({ settings, onRefresh }) {
     try {
       await adminApi.updateSettings({
         ...form,
-        tax_rate: Number(form.tax_rate || 0),
+        tax_rate: 0,
         delivery_charge: Number(form.delivery_charge || 0),
         free_delivery_above: Number(form.free_delivery_above || 0),
       });
@@ -252,12 +252,9 @@ export default function ReportsSettingsView({ settings, onRefresh }) {
                 </div>
               </div>
               <div className="rounded-xl border border-white/10 bg-charcoal p-3 print:border-zinc-300 print:bg-zinc-50">
-                <div className="text-zinc-400 print:text-zinc-600">GST / Discounts</div>
-                <div className="mt-1 text-sm font-bold text-white print:text-black">
-                  ₹{Number(salesReport.summary.tax_amount).toFixed(2)}{' '}
-                  <span className="text-xs font-normal text-zinc-400 print:text-zinc-600">
-                    / -₹{Number(salesReport.summary.discount).toFixed(2)}
-                  </span>
+                <div className="text-zinc-400 print:text-zinc-600">Discounts</div>
+                <div className="mt-1 text-lg font-bold text-white print:text-black">
+                  -₹{Number(salesReport.summary.discount).toFixed(2)}
                 </div>
               </div>
             </div>
@@ -371,16 +368,6 @@ export default function ReportsSettingsView({ settings, onRefresh }) {
             <input
               value={form.upi_id || ''}
               onChange={(e) => setForm({ ...form, upi_id: e.target.value })}
-              className="mt-1 w-full rounded-xl border border-zinc-700 bg-obsidian px-3 py-2 text-sm text-white"
-            />
-          </div>
-          <div>
-            <label className="text-xs text-zinc-400">GST / Tax Rate (%)</label>
-            <input
-              type="number"
-              step="0.5"
-              value={form.tax_rate ?? 5}
-              onChange={(e) => setForm({ ...form, tax_rate: e.target.value })}
               className="mt-1 w-full rounded-xl border border-zinc-700 bg-obsidian px-3 py-2 text-sm text-white"
             />
           </div>

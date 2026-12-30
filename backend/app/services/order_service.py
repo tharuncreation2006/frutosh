@@ -103,9 +103,8 @@ def create_order_from_payload(db: Session, payload, customer_id: str | None = No
         discount, coupon = validate_and_calc_coupon(db, payload.coupon_code, subtotal)
         coupon_code = coupon.code
 
-    tax_rate = float(get_setting_val(db, "tax_rate", 5.0) or 0.0)
     taxable = max(0.0, subtotal - discount)
-    tax_amount = round((taxable * tax_rate) / 100.0, 2)
+    tax_amount = 0.0
 
     delivery_charge = 0.0
     if payload.order_type == "delivery":

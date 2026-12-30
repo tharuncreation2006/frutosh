@@ -62,16 +62,14 @@ export default function CartCheckoutPage({
     0
   );
   const discount = appliedCoupon ? appliedCoupon.discount : 0;
-  const taxRate = Number(settings?.tax_rate ?? 5);
   const taxable = Math.max(0, subtotal - discount);
-  const taxAmount = Math.round(((taxable * taxRate) / 100) * 100) / 100;
 
   const freeAbove = Number(settings?.free_delivery_above ?? 300);
   const baseDelivery = Number(settings?.delivery_charge ?? 30);
   const deliveryCharge =
     orderType === 'delivery' ? (subtotal >= freeAbove ? 0 : baseDelivery) : 0;
 
-  const finalTotal = Math.round((taxable + taxAmount + deliveryCharge) * 100) / 100;
+  const finalTotal = Math.round((taxable + deliveryCharge) * 100) / 100;
 
   const availablePayments = PAYMENT_METHODS.filter((m) => {
     if (m === 'Cash on Delivery' && settings?.cod_enabled === false) return false;
@@ -461,10 +459,6 @@ export default function CartCheckoutPage({
               <span>-₹{discount.toFixed(2)}</span>
             </div>
           )}
-          <div className="flex justify-between text-zinc-400">
-            <span>GST ({taxRate}%)</span>
-            <span>₹{taxAmount.toFixed(2)}</span>
-          </div>
           {orderType === 'delivery' && (
             <div className="flex justify-between text-zinc-400">
               <span>Delivery Fee</span>
